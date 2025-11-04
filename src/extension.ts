@@ -319,7 +319,7 @@ function getNonce() {
 function openFormPanel(provider: ShortcutsProvider, mode: 'add' | 'edit', existing?: ShortcutItem, index?: number) {
   const panel = vscode.window.createWebviewPanel(
     'shortcutKey.form',
-    mode === 'add' ? '新增快捷方式' : '编辑快捷方式',
+    mode === 'add' ? '新增' : '编辑',
     vscode.ViewColumn.Active,
     {
       enableScripts: true,

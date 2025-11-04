@@ -59,7 +59,7 @@
       { "command": "shortcutKey.runShortcut8", "title": "ShortcutKey: 执行快捷方式 8" },
       { "command": "shortcutKey.runShortcut9", "title": "ShortcutKey: 执行快捷方式 9" },
       { "command": "shortcutKey.runShortcut10", "title": "ShortcutKey: 执行快捷方式 10" },
-      { "command": "shortcutKey.executeFromView", "title": "ShortcutKey: 执行选中的快捷方式" },
+      { "command": "shortcutKey.executeFromView", "title": "运行", "icon": "$(play)" },
       { "command": "shortcutKey.refreshView", "title": "刷新", "icon": "$(refresh)" },
       { "command": "shortcutKey.addShortcut", "title": "新增", "icon": "$(add)" },
       { "command": "shortcutKey.editShortcut", "title": "编辑", "icon": "$(edit)" },
