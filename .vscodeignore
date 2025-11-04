@@ -1,0 +1,11 @@
+# 排除不需要打包到 VSIX 的文件和目录
+.git/**
+.vscode/**
+node_modules/**
+out/test/**
+**/*.map
+**/*.ts
+README.md
+**/*.md
+tsconfig.json
+package-lock.json

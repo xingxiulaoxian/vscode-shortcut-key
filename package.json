@@ -1,0 +1,165 @@
+{
+  "name": "shortcutkey",
+  "displayName": "ShortcutKey",
+  "description": "通过可配置的快捷方式执行 VS Code 命令或 Shell 命令，兼容其它扩展（包括 Trae）",
+  "version": "0.1.0",
+  "publisher": "your-name",
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onCommand:shortcutKey.runQuickPick",
+    "onCommand:shortcutKey.runShortcut1",
+    "onCommand:shortcutKey.runShortcut2",
+    "onCommand:shortcutKey.runShortcut3",
+    "onCommand:shortcutKey.runShortcut4",
+    "onCommand:shortcutKey.runShortcut5",
+    "onCommand:shortcutKey.runShortcut6",
+    "onCommand:shortcutKey.runShortcut7",
+    "onCommand:shortcutKey.runShortcut8",
+    "onCommand:shortcutKey.runShortcut9",
+    "onCommand:shortcutKey.runShortcut10",
+    "onView:shortcutKey.shortcutsView",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "shortcutKeyContainer",
+          "title": "ShortcutKey",
+          "icon": "resources/shortcutkey.svg"
+        }
+      ]
+    },
+    "views": {
+      "shortcutKeyContainer": [
+        {
+          "id": "shortcutKey.shortcutsView",
+          "name": "命令列表"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "shortcutKey.runQuickPick",
+        "title": "ShortcutKey: 选择并执行快捷方式"
+      },
+      { "command": "shortcutKey.runShortcut1", "title": "ShortcutKey: 执行快捷方式 1" },
+      { "command": "shortcutKey.runShortcut2", "title": "ShortcutKey: 执行快捷方式 2" },
+      { "command": "shortcutKey.runShortcut3", "title": "ShortcutKey: 执行快捷方式 3" },
+      { "command": "shortcutKey.runShortcut4", "title": "ShortcutKey: 执行快捷方式 4" },
+      { "command": "shortcutKey.runShortcut5", "title": "ShortcutKey: 执行快捷方式 5" },
+      { "command": "shortcutKey.runShortcut6", "title": "ShortcutKey: 执行快捷方式 6" },
+      { "command": "shortcutKey.runShortcut7", "title": "ShortcutKey: 执行快捷方式 7" },
+      { "command": "shortcutKey.runShortcut8", "title": "ShortcutKey: 执行快捷方式 8" },
+      { "command": "shortcutKey.runShortcut9", "title": "ShortcutKey: 执行快捷方式 9" },
+      { "command": "shortcutKey.runShortcut10", "title": "ShortcutKey: 执行快捷方式 10" },
+      { "command": "shortcutKey.executeFromView", "title": "ShortcutKey: 执行选中的快捷方式" },
+      { "command": "shortcutKey.refreshView", "title": "刷新", "icon": "$(refresh)" },
+      { "command": "shortcutKey.addShortcut", "title": "新增", "icon": "$(add)" },
+      { "command": "shortcutKey.editShortcut", "title": "编辑", "icon": "$(edit)" },
+      { "command": "shortcutKey.deleteShortcut", "title": "删除", "icon": "$(trash)" }
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "shortcutKey.executeFromView",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "inline"
+        },
+        {
+          "command": "shortcutKey.editShortcut",
+          "when": "view == shortcutKey.shortcutsView && viewItem == shortcutItem",
+          "group": "navigation@1"
+        },
+        {
+          "command": "shortcutKey.deleteShortcut",
+          "when": "view == shortcutKey.shortcutsView && viewItem == shortcutItem",
+          "group": "navigation@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "shortcutKey.refreshView",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation"
+        },
+        {
+          "command": "shortcutKey.addShortcut",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "keybindings": [
+      { "command": "shortcutKey.runQuickPick", "key": "ctrl+alt+p", "mac": "cmd+alt+p", "linux": "ctrl+alt+p" },
+      { "command": "shortcutKey.runShortcut1", "key": "ctrl+alt+1", "mac": "cmd+alt+1", "linux": "ctrl+alt+1" },
+      { "command": "shortcutKey.runShortcut2", "key": "ctrl+alt+2", "mac": "cmd+alt+2", "linux": "ctrl+alt+2" },
+      { "command": "shortcutKey.runShortcut3", "key": "ctrl+alt+3", "mac": "cmd+alt+3", "linux": "ctrl+alt+3" },
+      { "command": "shortcutKey.runShortcut4", "key": "ctrl+alt+4", "mac": "cmd+alt+4", "linux": "ctrl+alt+4" },
+      { "command": "shortcutKey.runShortcut5", "key": "ctrl+alt+5", "mac": "cmd+alt+5", "linux": "ctrl+alt+5" },
+      { "command": "shortcutKey.runShortcut6", "key": "ctrl+alt+6", "mac": "cmd+alt+6", "linux": "ctrl+alt+6" },
+      { "command": "shortcutKey.runShortcut7", "key": "ctrl+alt+7", "mac": "cmd+alt+7", "linux": "ctrl+alt+7" },
+      { "command": "shortcutKey.runShortcut8", "key": "ctrl+alt+8", "mac": "cmd+alt+8", "linux": "ctrl+alt+8" },
+      { "command": "shortcutKey.runShortcut9", "key": "ctrl+alt+9", "mac": "cmd+alt+9", "linux": "ctrl+alt+9" },
+      { "command": "shortcutKey.runShortcut10", "key": "ctrl+alt+0", "mac": "cmd+alt+0", "linux": "ctrl+alt+0" }
+    ],
+    "configuration": {
+      "title": "ShortcutKey",
+      "properties": {
+        "shortcutKey.shortcuts": {
+          "type": "array",
+          "default": [
+            { "label": "示例：打开终端", "type": "vscode", "command": "workbench.action.terminal.toggleTerminal" },
+            { "label": "示例：在终端运行 echo", "type": "shell", "command": "echo Hello ShortcutKey" }
+          ],
+          "description": "定义快捷方式列表。每个条目可执行 VS Code 命令（type=vscode）或 Shell 命令（type=shell）",
+          "items": {
+            "type": "object",
+            "required": ["label", "type", "command"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "快捷方式名称（用于显示）"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["vscode", "shell"],
+                "description": "执行类型：vscode 为 VS Code 命令，shell 为终端命令"
+              },
+              "command": {
+                "type": "string",
+                "description": "命令 ID（vscode）或要执行的终端命令（shell）"
+              },
+              "args": {
+                "type": "array",
+                "description": "当 type=vscode 时传给命令的参数数组",
+                "items": {}
+              },
+              "useNewTerminal": {
+                "type": "boolean",
+                "default": false,
+                "description": "当 type=shell 时是否在新终端中执行"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.84.0",
+    "typescript": "^5.4.0"
+  }
+}
