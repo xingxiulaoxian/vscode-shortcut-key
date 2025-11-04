@@ -13,7 +13,9 @@ export function openFormPanel(provider: any, mode: 'add' | 'edit', existing?: Sh
   );
 
   const nonce = getNonce();
-  panel.webview.html = getFormHtml(panel.webview, nonce, mode, existing);
+  // 编辑模式下，如果旧配置没有 label，则使用“快捷方式 N”作为默认名称，避免表单为空导致保存失败
+  const initial = existing ? { ...existing, label: existing.label || `快捷方式 ${(index ?? 0) + 1}` } : undefined;
+  panel.webview.html = getFormHtml(panel.webview, nonce, mode, initial);
 
   const disposables: vscode.Disposable[] = [];
   disposables.push(
@@ -137,13 +139,21 @@ export function getFormHtml(webview: vscode.Webview, nonce: string, mode: 'add' 
         const errorEl = document.getElementById('error');
 
         function renderFromState() {
-          if (!state) return;
-          labelEl.value = state.label || '';
           stepsEl.innerHTML = '';
-          if (state.commands && Array.isArray(state.commands)) {
+          if (!state) {
+            // 新增模式：默认提供一个空步骤，提升可用性
+            addStepRow('vscode', '', [], false);
+            updateStepsHint();
+            return;
+          }
+          labelEl.value = state.label || '';
+          if (Array.isArray(state.commands) && state.commands.length > 0) {
             state.commands.forEach((s) => addStepRow(s.type, s.command, s.args, s.useNewTerminal));
           } else if (state.type && state.command) {
             addStepRow(state.type, state.command, state.args, state.useNewTerminal);
+          } else {
+            // 兼容异常结构：至少提供一个步骤
+            addStepRow('vscode', '', [], false);
           }
           updateStepsHint();
         }
@@ -198,7 +208,7 @@ export function getFormHtml(webview: vscode.Webview, nonce: string, mode: 'add' 
           });
         }
 
-        document.getElementById('addStep').addEventListener('click', () => addStepRow());
+        document.getElementById('addStep').addEventListener('click', () => { addStepRow(); updateStepsHint(); });
 
         window.addEventListener('message', (e) => {
           const msg = e.data;
@@ -218,16 +228,25 @@ export function getFormHtml(webview: vscode.Webview, nonce: string, mode: 'add' 
           const label = labelEl.value.trim();
           errorEl.textContent = '';
           if (!label) { errorEl.textContent = '名称不能为空'; return; }
-          const arr = Array.from(stepsEl.children).map(wrap => {
+          const arr: any[] = [];
+          for (const wrap of Array.from(stepsEl.children)) {
             const type = (wrap.querySelector('.step-type')).value;
             const command = (wrap.querySelector('.step-command')).value.trim();
             const argsText = (wrap.querySelector('.step-args')).value.trim();
             const useNewTerminal = (wrap.querySelector('.step-newterm')).checked;
             let args = undefined;
-            if (type === 'vscode' && argsText) { try { const parsed = JSON.parse(argsText); if (Array.isArray(parsed)) args = parsed; else throw new Error('必须是 JSON 数组'); } catch(e){ errorEl.textContent = '参数解析失败：' + (e && e.message ? e.message : e); throw e; } }
-            if (!command) { errorEl.textContent = '存在未填写的命令'; throw new Error('存在未填写的命令'); }
-            return { type, command, args, useNewTerminal };
-          });
+            if (type === 'vscode' && argsText) {
+              try {
+                const parsed = JSON.parse(argsText);
+                if (Array.isArray(parsed)) args = parsed; else { errorEl.textContent = '参数解析失败：必须是 JSON 数组'; return; }
+              } catch(e) {
+                errorEl.textContent = '参数解析失败：' + (e && e.message ? e.message : e);
+                return;
+              }
+            }
+            if (!command) { errorEl.textContent = '存在未填写的命令'; return; }
+            arr.push({ type, command, args, useNewTerminal });
+          }
           if (!arr.length) { errorEl.textContent = '请添加至少一个步骤'; return; }
           vscode.postMessage({ type: 'submit', data: { label, commands: arr } });
         });
