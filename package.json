@@ -63,19 +63,23 @@
       { "command": "shortcutKey.refreshView", "title": "刷新", "icon": "$(refresh)" },
       { "command": "shortcutKey.addShortcut", "title": "新增", "icon": "$(add)" },
       { "command": "shortcutKey.editShortcut", "title": "编辑", "icon": "$(edit)" },
-      { "command": "shortcutKey.deleteShortcut", "title": "删除", "icon": "$(trash)" }
+      { "command": "shortcutKey.deleteShortcut", "title": "删除", "icon": "$(trash)" },
+      { "command": "shortcutKey.setFilter", "title": "筛选", "icon": "$(filter)" },
+      { "command": "shortcutKey.clearFilter", "title": "清除筛选", "icon": "$(clear-all)" },
+      { "command": "shortcutKey.exportShortcuts", "title": "导出", "icon": "$(cloud-upload)" },
+      { "command": "shortcutKey.importShortcuts", "title": "导入", "icon": "$(cloud-download)" }
     ],
     "menus": {
       "view/item/context": [
         {
           "command": "shortcutKey.executeFromView",
-          "when": "view == shortcutKey.shortcutsView",
-          "group": "inline"
+          "when": "view == shortcutKey.shortcutsView && viewItem == shortcutItem",
+          "group": "inline@1"
         },
         {
           "command": "shortcutKey.editShortcut",
           "when": "view == shortcutKey.shortcutsView && viewItem == shortcutItem",
-          "group": "navigation@1"
+          "group": "inline@2"
         },
         {
           "command": "shortcutKey.deleteShortcut",
@@ -93,6 +97,26 @@
           "command": "shortcutKey.addShortcut",
           "when": "view == shortcutKey.shortcutsView",
           "group": "navigation@1"
+        },
+        {
+          "command": "shortcutKey.setFilter",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "shortcutKey.clearFilter",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "shortcutKey.exportShortcuts",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation@4"
+        },
+        {
+          "command": "shortcutKey.importShortcuts",
+          "when": "view == shortcutKey.shortcutsView",
+          "group": "navigation@5"
         }
       ]
     },
@@ -118,35 +142,42 @@
             { "label": "示例：打开终端", "type": "vscode", "command": "workbench.action.terminal.toggleTerminal" },
             { "label": "示例：在终端运行 echo", "type": "shell", "command": "echo Hello ShortcutKey" }
           ],
-          "description": "定义快捷方式列表。每个条目可执行 VS Code 命令（type=vscode）或 Shell 命令（type=shell）",
+          "description": "定义快捷方式列表。支持单命令（type/command）或多命令（commands 数组按顺序执行）",
           "items": {
             "type": "object",
-            "required": ["label", "type", "command"],
-            "properties": {
-              "label": {
-                "type": "string",
-                "description": "快捷方式名称（用于显示）"
+            "required": ["label"],
+            "oneOf": [
+              {
+                "required": ["type", "command"],
+                "properties": {
+                  "label": { "type": "string", "description": "快捷方式名称（用于显示）" },
+                  "type": { "type": "string", "enum": ["vscode", "shell"], "description": "执行类型：vscode 为 VS Code 命令，shell 为终端命令" },
+                  "command": { "type": "string", "description": "命令 ID（vscode）或要执行的终端命令（shell）" },
+                  "args": { "type": "array", "description": "当 type=vscode 时传给命令的参数数组", "items": {} },
+                  "useNewTerminal": { "type": "boolean", "default": false, "description": "当 type=shell 时是否在新终端中执行" }
+                }
               },
-              "type": {
-                "type": "string",
-                "enum": ["vscode", "shell"],
-                "description": "执行类型：vscode 为 VS Code 命令，shell 为终端命令"
-              },
-              "command": {
-                "type": "string",
-                "description": "命令 ID（vscode）或要执行的终端命令（shell）"
-              },
-              "args": {
-                "type": "array",
-                "description": "当 type=vscode 时传给命令的参数数组",
-                "items": {}
-              },
-              "useNewTerminal": {
-                "type": "boolean",
-                "default": false,
-                "description": "当 type=shell 时是否在新终端中执行"
+              {
+                "required": ["commands"],
+                "properties": {
+                  "label": { "type": "string", "description": "快捷方式名称（用于显示）" },
+                  "commands": {
+                    "type": "array",
+                    "description": "按顺序执行的多条命令",
+                    "items": {
+                      "type": "object",
+                      "required": ["type", "command"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["vscode", "shell"], "description": "执行类型" },
+                        "command": { "type": "string", "description": "命令 ID 或 Shell 命令" },
+                        "args": { "type": "array", "description": "当 type=vscode 时传给命令的参数数组", "items": {} },
+                        "useNewTerminal": { "type": "boolean", "default": false, "description": "当 type=shell 时是否在新终端中执行" }
+                      }
+                    }
+                  }
+                }
               }
-            }
+            ]
           }
         }
       }
