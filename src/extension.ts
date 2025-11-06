@@ -3,11 +3,15 @@ import type { ShortcutItem } from './types';
 import { ShortcutsProvider, ShortcutTreeItem } from './provider';
 import { executeShortcut } from './executor';
 import { getShortcuts, setShortcuts, getLogChannel } from './utils';
-import { openFormPanel } from './panel';
+import { WebViewPanel } from './panel';
 
 export function activate(context: vscode.ExtensionContext) {
+  console.log('context.extensionUri', context.extensionUri);
+  const webviewPanel = new WebViewPanel(context.extensionUri);
   // 侧边栏视图：命令列表
   const provider = new ShortcutsProvider();
+  console.log('provider', provider);
+  
   const treeView = vscode.window.createTreeView('shortcutKey.shortcutsView', {
     treeDataProvider: provider,
   });
@@ -25,13 +29,13 @@ export function activate(context: vscode.ExtensionContext) {
   );
   context.subscriptions.push(
     vscode.commands.registerCommand('shortcutKey.addShortcut', async () => {
-      await openFormPanel(provider, 'add');
+      await webviewPanel.openFormPanel(provider, 'add');
     })
   );
   context.subscriptions.push(
     vscode.commands.registerCommand('shortcutKey.editShortcut', async (item?: ShortcutTreeItem) => {
       if (!item) return;
-      await openFormPanel(provider, 'edit', item.shortcut, item.index);
+      await webviewPanel.openFormPanel(provider, 'edit', item.shortcut, item.index);
     })
   );
   context.subscriptions.push(
