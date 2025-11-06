@@ -71,11 +71,11 @@ button {
       <input id="label" type="text" placeholder="例如：构建项目" />
     </div>
     <div id="multiSection" class="section">
+      <div id="steps"></div>
       <div class="row">
         <button id="addStep">添加步骤</button>
         <span class="hint" id="stepsHint"></span>
       </div>
-      <div id="steps"></div>
     </div>
 
     <div class="actions">
@@ -96,29 +96,35 @@ button {
         const idx = stepsEl.children.length;
         const wrap = document.createElement('div');
         wrap.className = 'step';
-        wrap.innerHTML =
-          '<div class="row">' +
-            '<label>步骤 ' + (idx+1) + ' 类型</label>' +
-            '<select class="step-type">' +
-              '<option value="vscode"' + (type==='vscode'?' selected':'') + '>vscode</option>' +
-              '<option value="shell"' + (type==='shell'?' selected':'') + '>shell</option>' +
-            '</select>' +
-          '</div>' +
-          '<div class="row">' +
-            '<label>步骤 ' + (idx+1) + ' 命令</label>' +
-            '<input class="step-command" type="text" value="' + String(command).replace(/\"/g,'&quot;') + '" placeholder="命令字符串（Shell 可使用 ' + '${workspaceFolder}' + '）" />' +
-            '<div class="inline"><button class="pick-file">选择文件</button></div>' +
-            '<div class="inline"><button class="pick-folder">选择文件夹</button></div>' +
-          '</div>' +
-          '<div class="row step-args-row" ' + (type==='vscode' ? '' : 'style="display:none;"') + '>' +
-            '<label>参数（JSON 数组）</label>' +
-            '<textarea class="step-args" rows="2">' + (Array.isArray(args)?JSON.stringify(args):'') + '</textarea>' +
-            '<div class="hint">示例：["arg1", 123]</div>' +
-          '</div>' +
-          '<div class="row step-newterm-row" ' + (type==='shell' ? '' : 'style="display:none;"') + '>' +
-            '<label><input type="checkbox" class="step-newterm"' + (useNew?' checked':'') + '> 在新终端中执行</label>' +
-          '</div>' +
-          '<div class="row"><button class="remove-step">删除该步骤</button></div>';
+        wrap.innerHTML = `
+          <div class="step-card">
+            <div class="row">
+              <label>类型</label>
+              <select class="step-type">
+                <option value="vscode" ${type==='vscode'?'selected':''}>vscode</option>
+                <option value="shell" ${type==='shell'?'selected':''}>shell</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label>步骤 ${idx+1} 命令</label>
+              <input class="step-command" type="text" value="${String(command).replace(/\"/g,'&quot;')}" placeholder="请输入命令" />
+              <div class="inline"><button class="pick-file">选择文件</button></div>
+              <div class="inline"><button class="pick-folder">选择文件夹</button></div>
+            </div>
+            <div class="row step-args-row" ${type==='vscode' ? '' : 'style="display:none;"'}>
+              <label>参数（JSON 数组）</label>
+              <textarea class="step-args" rows="2">${Array.isArray(args)?JSON.stringify(args):''}</textarea>
+              <div class="hint">示例：["arg1", 123]</div>
+            </div>
+            <div class="row step-newterm-row" ${type==='shell' ? '' : 'style="display:none"'}>
+              <label><input type="checkbox" class="step-newterm" ${useNew?'checked':''}> 在新终端中执行</label>
+            </div>
+            <div class="row">
+              <button class="remove-step">删除该步骤</button>
+            </div>
+          </div>
+        `;
         stepsEl.appendChild(wrap);
         const typeSel = wrap.querySelector('.step-type');
         const argsRow = wrap.querySelector('.step-args-row');
@@ -128,14 +134,26 @@ button {
           argsRow.style.display = val==='vscode' ? 'block' : 'none';
           newtermRow.style.display = val==='shell' ? 'block' : 'none';
         });
-        wrap.querySelector('.remove-step').addEventListener('click', () => {
-          stepsEl.removeChild(wrap);
-          updateStepsHint();
-        });
+
       }
-      document.getElementById('addStep').addEventListener('click', () => { addStepRow(); updateStepsHint(); });
-      addStepRow('vscode', 'workbench.action.files.saveAll', [ ]);
-      addStepRow('shell', 'echo Hello ${workspaceFolder}', undefined, true);
+
+      document.getElementById('addStep').addEventListener('click', () => {
+        addStepRow();
+        updateStepsHint();
+      });
+      document.getElementById('steps').addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-step')) {
+          e.target.parentElement.parentElement.parentElement.remove();
+          updateStepsHint();
+          return;
+        }
+        if (e.target.classList.contains('pick-file')) {
+          e.target.previousElementSibling.click();
+        } else if (e.target.classList.contains('pick-folder')) {
+          e.target.previousElementSibling.click();
+        }
+      });
+
       updateStepsHint();
     </script>
   </body>
